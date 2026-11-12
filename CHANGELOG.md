@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix overflowing LP Tracking settings in smaller frames (#3976).
 
+- Fix knack requirement and restriction fields failing to display and save their configured values (#4010).
+
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
 
 ### Removed
