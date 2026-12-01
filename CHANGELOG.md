@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix overflowing LP Tracking settings in smaller frames (#3976).
 
+- Calculate death rating independently of unconscious-rating effects and subtract blood magic damage once from each rating (#3989).
+
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
 
 ### Removed
