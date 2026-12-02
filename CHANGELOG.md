@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Save thread item rank text when leaving a field, including before adding an active effect (#3476).
+
 - Fix overflowing LP Tracking settings in smaller frames (#3976).
 
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.

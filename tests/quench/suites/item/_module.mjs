@@ -1,11 +1,1 @@
-/**
- * Item test suite.
- */
-export default ( context ) => {
-  const { describe, it, expect } = context;
-  describe("Items", () => {
-    it("should be implemented", () => {
-      expect(true).to.be.true;
-    });
-  });
-};
+export { default } from "./thread-rank-text.quench.mjs";
