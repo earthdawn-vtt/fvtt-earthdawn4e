@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Show each assigned skill ED-ID only once in the character creation wizard (#3980).
+
 - Fix overflowing LP Tracking settings in smaller frames (#3976).
 
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
