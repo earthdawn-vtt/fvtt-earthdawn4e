@@ -470,8 +470,8 @@ export default class CharacterGenerationData extends SparseDataModel {
   async getLanguageDocuments() {
     const languageSkills = await Promise.all( Object.keys( this.abilities.language ).map( async ( languageUuid ) => fromUuid( languageUuid ) ) );
     return {
-      speak:     languageSkills.find( skill => skill.system.edid === getSetting( "edidLanguageSpeak" ) ),
-      readWrite: languageSkills.find( skill => skill.system.edid === getSetting( "edidLanguageRW" ) ),
+      speak:     languageSkills.find( skill => skill?.system.edid === getSetting( "edidLanguageSpeak" ) ),
+      readWrite: languageSkills.find( skill => skill?.system.edid === getSetting( "edidLanguageRW" ) ),
     };
   }
 
@@ -907,11 +907,13 @@ export default class CharacterGenerationData extends SparseDataModel {
             ( uuid, _ ) => [ uuid, 0 ]
           );
         }
-        const skillLanguageSpeak = await getSingleGlobalItemByEdid(
+        // Reset the language documents already selected by the wizard.
+        const { speak, readWrite } = await this.getLanguageDocuments();
+        const skillLanguageSpeak = speak ?? await getSingleGlobalItemByEdid(
           getSetting( "edidLanguageSpeak" ),
           SYSTEM_TYPES.Item.skill,
         );
-        const skillLanguageRW = await getSingleGlobalItemByEdid(
+        const skillLanguageRW = readWrite ?? await getSingleGlobalItemByEdid(
           getSetting( "edidLanguageRW" ),
           SYSTEM_TYPES.Item.skill,
         );
