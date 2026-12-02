@@ -7,3 +7,4 @@ import constraints from "./constraints.quench.mjs";
 export default ( context ) => {
   constraints( context );
 };
+export { default } from "./thread-rank-text.quench.mjs";
