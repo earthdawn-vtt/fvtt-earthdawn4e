@@ -237,6 +237,16 @@ export default class CharacterGenerationPrompt extends ApplicationEd {
       }
     };
 
+    // Keep the first available document for each assigned ED-ID in the wizard.
+    const seenSkillEdids = new Set();
+    docCollections.skills = docCollections.skills.filter( skill => {
+      const edid = skill.system.edid;
+      if ( !edid || edid === SYSTEM.reservedEdid.DEFAULT ) return true;
+      if ( seenSkillEdids.has( edid ) ) return false;
+      seenSkillEdids.add( edid );
+      return true;
+    } );
+
     // add the language skills manually, so we can localize them and assert the correct edid
     const edidLanguageSpeak = getSetting( "edidLanguageSpeak" );
     const edidLanguageRW = getSetting( "edidLanguageRW" );

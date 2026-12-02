@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix Earthdawn roll construction from parsed terms on Foundry 14.371 (#4041).
 
+- Show each assigned skill ED-ID only once in the character creation wizard (#3980).
+
 - Fix overflowing LP Tracking settings in smaller frames (#3976).
 
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
