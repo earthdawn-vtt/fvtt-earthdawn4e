@@ -1,4 +1,4 @@
-import parentheticalRollTests from "./parenthetical-roll.quench.mjs";
+import edRollTests from "./ed-roll.quench.mjs";
 import stepTableTests from "./step-table.quench.mjs";
 
 /**
@@ -7,5 +7,5 @@ import stepTableTests from "./step-table.quench.mjs";
  */
 export default ( context ) => {
   stepTableTests( context );
-  parentheticalRollTests( context );
+  edRollTests( context );
 };
