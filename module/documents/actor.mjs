@@ -345,24 +345,23 @@ export default class ActorEd extends Actor {
 
     // check for effects with levels
     const staticId = createStaticStatusId( statusId );
-    const hasLevels = !!CONFIG.ED4E.STATUS_CONDITIONS[ statusId ]?.levels;
+    const maxLevel = CONFIG.ED4E.STATUS_CONDITIONS[ statusId ]?.levels;
     const effect = this.effects.get( staticId );
-    // eslint-disable-next-line no-param-reassign
-    active ??= !effect || ( effect && hasLevels );
+    active ??= !effect || !!maxLevel;
 
     if ( active ) {
-      if ( effect && hasLevels ) return effect.system.increase( levels );
-      else if ( hasLevels && ( levels > 1 ) ) {
+      if ( effect && maxLevel ) return effect.system.increase( levels );
+      else if ( maxLevel && ( levels > 1 ) ) {
         const ActiveEffectCls = foundry.utils.getDocumentClass( "ActiveEffect" );
         const effect = await ActiveEffectCls.fromStatusEffect( statusId );
         const data = foundry.utils.mergeObject( effect.toObject(), {
           _id:             staticId,
-          "system.levels": levels,
+          "system.level":  Math.min( levels, maxLevel ),
         } );
-        return ActiveEffectCls.create( data, { keepId: true } );
+        return ActiveEffectCls.create( data, { parent: this, keepId: true } );
       }
     } else {
-      const decrease = effect && hasLevels && ( effect.system.level > 1 );
+      const decrease = effect && maxLevel && ( effect.system.level > 1 );
       if ( decrease ) return effect.system.decrease();
     }
     return super.toggleStatusEffect( statusId, { active, overlay } );

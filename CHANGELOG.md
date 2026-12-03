@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
 
+- Embed status effects on the actor at the requested starting level when applying multiple levels at once (#4042).
+
 ### Removed
 
 - Remove ESLint workflow from Gulp to use the modern ESLint CLI

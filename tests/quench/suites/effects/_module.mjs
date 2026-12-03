@@ -1,11 +1,9 @@
+import cover from "./cover.quench.mjs";
+
 /**
  * Effects test suite.
+ * @param {object} context The Quench batch context.
  */
 export default ( context ) => {
-  const { describe, it, expect } = context;
-  describe("Effects", () => {
-    it("should be implemented", () => {
-      expect(true).to.be.true;
-    });
-  });
+  cover( context );
 };
