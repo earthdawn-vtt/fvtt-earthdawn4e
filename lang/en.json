@@ -3444,6 +3444,9 @@
       "unknownPatternKeyKnowledgeConfirm":        "<p>You do not possess the required Key Knowledge to learn this spell.</p><p>Do you still want to continue?</p>",
       "versatilityTalentLimit":                   "The maximum number of talents that can be learned through Versatility has already been reached. The normal maximum equals the Versatility rank.\nShould the selected talent still be learned?"
     },
+    "DiceSoNice": {
+      "DepthPreset":                              "Earthdawn Dice – Depth {depth}"
+    },
     "Document": {
       "create":                                   "Create {type}",
       "name":                                     "Name",
