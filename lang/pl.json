@@ -3444,6 +3444,19 @@
       "unknownPatternKeyKnowledgeConfirm":        "TODO: Add translation",
       "versatilityTalentLimit":                   "TODO: Add translation"
     },
+    "DiceSoNice": {
+      "BodyColor":                                "Kolor kości",
+      "Custom":                                   "Własny obraz",
+      "CustomizablePreset":                       "Kości Earthdawn – Konfigurowalne",
+      "EngravedPreset":                           "Kości Earthdawn – Grawerowane",
+      "EngravingColor":                           "Kolor grawerunku",
+      "Granite":                                  "Granit",
+      "Marble":                                   "Marmur",
+      "Plain":                                    "Gładka",
+      "SurfaceImage":                             "Ścieżka do obrazu tekstury",
+      "SurfacePattern":                           "Tekstura powierzchni",
+      "Wood":                                     "Drewno"
+    },
     "Document": {
       "create":                                   "TODO: Add translation",
       "name":                                     "TODO: Add translation",
