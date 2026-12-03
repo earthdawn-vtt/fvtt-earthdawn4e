@@ -75,3 +75,16 @@ We strive to keep AI to a minimum.
 #### Icons
 
 - <https://game-icons.net>, see Authors & Contributors on <https://game-icons.net/about.html#authors>
+
+#### Earthdawn Dice
+
+The maximum-face symbols were traced from six Earthdawn dice STLs supplied by Patrick Mohrmann. The original source is FASA Games. Earthdawn Dice Font traces the digits on the same models.
+
+| Die | Source STL       |
+| --- | ---------------- |
+| d4  | `4mian-17.stl`   |
+| d6  | `16zj.stl`       |
+| d8  | `8mian-22.stl`   |
+| d10 | `10mian.stl`     |
+| d12 | `12mian-5-2.stl` |
+| d20 | `20mian-1.stl`   |
