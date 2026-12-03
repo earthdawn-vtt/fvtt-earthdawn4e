@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add engraved and customizable Earthdawn dice with a selectable STL-derived font for Dice So Nice! (#3861).
 - Activate CI check to ensure the changelog is updated with every Pull Request.
 
 ### Changed
