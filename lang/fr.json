@@ -3444,6 +3444,19 @@
       "unknownPatternKeyKnowledgeConfirm":        "La connaissance clé de la Trame est inconnue.",
       "versatilityTalentLimit":                   "Limite de talent de Polyvalence atteinte."
     },
+    "DiceSoNice": {
+      "BodyColor":                                "Couleur du dé",
+      "Custom":                                   "Image personnalisée",
+      "CustomizablePreset":                       "Dés Earthdawn – Personnalisables",
+      "EngravedPreset":                           "Dés Earthdawn – Gravés",
+      "EngravingColor":                           "Couleur de la gravure",
+      "Granite":                                  "Granit",
+      "Marble":                                   "Marbre",
+      "Plain":                                    "Lisse",
+      "SurfaceImage":                             "Chemin de l'image de texture",
+      "SurfacePattern":                           "Texture de surface",
+      "Wood":                                     "Bois"
+    },
     "Document": {
       "create":                                   "Créer",
       "name":                                     "Nom",
