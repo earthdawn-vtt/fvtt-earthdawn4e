@@ -9,6 +9,7 @@ children:
   - ./legend/legend-points.md
   - ./magic/threads-and-patterns.md
   - ./system/earthdawn-active-effects.md
+  - ./system/earthdawn-dice.md
   - ./system/release-notes.md
 ---
 
