@@ -3444,6 +3444,9 @@
       "unknownPatternKeyKnowledgeConfirm":        "TODO: Add translation",
       "versatilityTalentLimit":                   "TODO: Add translation"
     },
+    "DiceSoNice": {
+      "DepthPreset":                              "Kości Earthdawn – Głębokość {depth}"
+    },
     "Document": {
       "create":                                   "TODO: Add translation",
       "name":                                     "TODO: Add translation",
