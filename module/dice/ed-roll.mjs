@@ -43,6 +43,9 @@ export default class EdRoll extends Roll {
     const getBaseTerm = ( formula, edRollOptions ) => {
       if ( edRollOptions._dummy ) return "1";
 
+      // Foundry's fromTerms supplies an empty formula before attaching the parsed terms.
+      if ( formula === "" && !edRollOptions.step ) return formula;
+
       return formula
         ? formula
         : `(${getDice( edRollOptions.step.total )})[${_loc( "ED.Rolls.step" )} ${
