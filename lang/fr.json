@@ -3444,6 +3444,9 @@
       "unknownPatternKeyKnowledgeConfirm":        "La connaissance clé de la Trame est inconnue.",
       "versatilityTalentLimit":                   "Limite de talent de Polyvalence atteinte."
     },
+    "DiceSoNice": {
+      "DepthPreset":                              "Dés Earthdawn – Profondeur {depth}"
+    },
     "Document": {
       "create":                                   "Créer",
       "name":                                     "Nom",
