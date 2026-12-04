@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
 
+- Show the names instead of UUIDs in the advancement sections of the vocations.  (#1813).
+
 ### Removed
 
 - Remove ESLint workflow from Gulp to use the modern ESLint CLI
