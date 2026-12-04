@@ -48,7 +48,7 @@ export default class EdRoll extends Roll {
         const step = edRollOptions.step.total;
         return `(${getDice( step )})[${_loc( "ED.Rolls.step" )} ${step}]`;
       }
-      // Foundry's fromTerms supplies an empty formula before attaching the parsed terms.
+      // Foundry attaches the parsed terms after construction, so no Step formula is needed here.
       return "";
     };
 
