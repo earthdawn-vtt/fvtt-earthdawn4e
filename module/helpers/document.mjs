@@ -3,23 +3,134 @@ import { LoggerEd } from "../logging/logger.mjs";
 
 const logger = LoggerEd.getInstance();
 
+// region ED-ID index
+
+/**
+ * @typedef EdidIndexEntry
+ * @property {string} uuid - UUID of the indexed item.
+ * @property {string} type - Item type of the indexed item.
+ */
+
+/**
+ * The EDID index of one pack: for each EDID, its entries in the order of the pack's index.
+ * @typedef PackEdidIndex
+ * @property {number} size - Size of `pack.index` when this was built, to detect changes we did not hear about.
+ * @property {Map<string, EdidIndexEntry[]>} byEdid - Entries by EDID.
+ */
+
+/** @type {Map<string, Promise<PackEdidIndex>>} Pack collection key (e.g. `"world.my-pack"`) to its index. */
+const packIndexes = new Map();
+
+/**
+ * Build the EDID index of one pack.
+ * @param {CompendiumCollection} pack  The pack to index.
+ * @returns {Promise<PackEdidIndex>}   The EDID index of the pack.
+ */
+async function buildPackIndex( pack ) {
+  const index = await pack.getIndex( { fields: [ "system.edid" ] } );
+  const byEdid = new Map();
+  for ( const entry of index.values() ) {
+    const edid = entry.system?.edid;
+    if ( !edid ) continue;
+    const entries = byEdid.get( edid );
+    const indexEntry = { uuid: entry.uuid, type: entry.type };
+    if ( entries ) entries.push( indexEntry );
+    else byEdid.set( edid, [ indexEntry ] );
+  }
+  return { size: pack.index.size, byEdid };
+}
+
+/**
+ * Start building the index of a pack and cache the promise. A failed build removes itself from the cache.
+ * @param {CompendiumCollection} pack  The pack to index.
+ * @returns {Promise<PackEdidIndex>}   The pending EDID index of the pack.
+ */
+function startBuild( pack ) {
+  const key = pack.collection;
+  const promise = buildPackIndex( pack ).catch( ( error ) => {
+    logger.warn( `Could not build the EDID index of pack ${ key }`, error );
+    if ( packIndexes.get( key ) === promise ) packIndexes.delete( key );
+    throw error;
+  } );
+  packIndexes.set( key, promise );
+  return promise;
+}
+
+/**
+ * Get the (cached) EDID index of a pack.
+ * @param {CompendiumCollection} pack     The pack.
+ * @returns {Promise<PackEdidIndex|null>} The index, or `null` if it could not be built.
+ */
+async function getPackIndex( pack ) {
+  const key = pack.collection;
+  try {
+    let promise = packIndexes.get( key ) ?? startBuild( pack );
+    const cached = await promise;
+    if ( cached.size === pack.index.size ) return cached;
+    // stale: drop it (unless someone else already replaced it) and rebuild once
+    if ( packIndexes.get( key ) === promise ) packIndexes.delete( key );
+    promise = packIndexes.get( key ) ?? startBuild( pack );
+    return await promise;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * UUIDs of all items with the given EDID that the current user can observe, world items first, then packs.
+ * @param {string} edid                   The EDID to look for.
+ * @param {string} [type]                 Optionally restrict the search to one item type.
+ * @returns {Promise<string[]>}           The UUIDs, in the documented order.
+ */
+export async function getGlobalItemUuidsByEdid( edid, type ) {
+  if ( type && !game.documentTypes.Item.includes( type ) ) {
+    logger.error( `ED4E: Invalid item type: ${ type }` );
+    return [];
+  }
+
+  const worldUuids = game.items
+    .filter( item =>
+      ( !type || item.type === type )
+      && item.system?.edid === edid
+      && item.testUserPermission( game.user, "OBSERVER" )
+    )
+    .map( item => item.uuid );
+
+  const packs = game.packs.filter( pack => pack.documentName === "Item" );
+  const packUuids = await Promise.all( packs.map( async pack => {
+    if ( !pack.testUserPermission( game.user, "OBSERVER" ) ) return [];
+    const packIndex = await getPackIndex( pack );
+    const entries = packIndex?.byEdid.get( edid ) ?? [];
+    return entries
+      .filter( entry => !type || entry.type === type )
+      .map( entry => entry.uuid );
+  } ) );
+
+  return [ ...worldUuids, ...packUuids.flat() ];
+}
+
+/**
+ * Drops the cached index of one pack, or of all packs if no collection key is given.
+ * @param {string} [packCollection]  Collection key of the pack, e.g. `"world.my-pack"`.
+ */
+export function invalidateEdidIndex( packCollection ) {
+  if ( packCollection ) packIndexes.delete( packCollection );
+  else packIndexes.clear();
+}
+
+// endregion
+
 /**
  * Adapted from ({@link https://gitlab.com/peginc/swade/-/wikis/Savage-Worlds-ID|SWADE system}).
  * Returns an array of items that match a given EDID and optionally an item type.
  * Searched documents are world and compendium items.
  * @param {string} edid                    The EDID of the item(s) which you want to retrieve
  * @param {string} type                    Optionally, a type name to restrict the search
- * @returns {Promise<Item[]|undefined>}    An array containing the found items
+ * @returns {Promise<Item[]>}              An array containing the found items, empty if none were found.
  */
 export async function getGlobalItemsByEdid( edid, type ) {
-  return getAllDocuments(
-    "Item",
-    type,
-    false,
-    "OBSERVER",
-    [ "system.edid" ],
-    ( item ) => item.system.edid === edid
-  );
+  const uuids = await getGlobalItemUuidsByEdid( edid, type );
+  return Promise.all( uuids.map( uuid => fromUuid( uuid ) ) );
 }
 
 /**
@@ -31,7 +142,12 @@ export async function getGlobalItemsByEdid( edid, type ) {
  * @returns {Promise<Item|undefined>}    The matching item, or undefined if none was found.
  */
 export async function getSingleGlobalItemByEdid( edid, type ) {
-  return getGlobalItemsByEdid( edid, type ).then( item => item[0] );
+  const uuids = await getGlobalItemUuidsByEdid( edid, type );
+  for ( const uuid of uuids ) {
+    const item = await fromUuid( uuid );
+    if ( item ) return item;
+  }
+  return undefined;
 }
 
 /**

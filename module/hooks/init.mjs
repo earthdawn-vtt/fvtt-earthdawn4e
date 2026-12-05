@@ -16,7 +16,7 @@ import * as dice from "../dice/_module.mjs";
 import * as documents from "../documents/_module.mjs";
 import * as enrichers from "../helpers/enrichers.mjs";
 
-import { createStaticStatusId } from "../helpers/document.mjs";
+import { createStaticStatusId, invalidateEdidIndex } from "../helpers/document.mjs";
 import { LoggerEd } from "../logging/logger.mjs";
 import { SYSTEM_ID } from "../constants/constants.mjs";
 
@@ -266,6 +266,32 @@ function setupConfigConstants() {
 }
 
 /**
+ * Index `system.edid` in every Item pack index, so EDID lookups need no extra database read
+ * and the field is kept up to date when pack items change.
+ */
+function setupCompendiumIndexFields() {
+  const fields = CONFIG.Item.compendiumIndexFields ??= [];
+  if ( !fields.includes( "system.edid" ) ) fields.push( "system.edid" );
+}
+
+/**
+ * Drop the cached EDID index of a pack when one of its items is created, deleted or changes its EDID or type.
+ */
+function setupEdidIndexInvalidation() {
+  Hooks.on( "createItem", item => {
+    if ( item.pack ) invalidateEdidIndex( item.pack );
+  } );
+  Hooks.on( "deleteItem", item => {
+    if ( item.pack ) invalidateEdidIndex( item.pack );
+  } );
+  Hooks.on( "updateItem", ( item, changes ) => {
+    if ( !item.pack ) return;
+    const flat = foundry.utils.flattenObject( changes );
+    if ( flat["system.edid"] !== undefined || flat.type !== undefined ) invalidateEdidIndex( item.pack );
+  } );
+}
+
+/**
  *
  */
 function setupActiveEffects() {
@@ -289,6 +315,8 @@ export default function () {
     setupRolls();
     setupTextEditor();
     setupActiveEffects();
+    setupCompendiumIndexFields();
+    setupEdidIndexInvalidation();
     setupStatusEffects();
     setupDataModels();
     registerSheetApps();
