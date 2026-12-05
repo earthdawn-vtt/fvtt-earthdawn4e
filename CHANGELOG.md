@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Improve performance of document lookups via ED-ID.
+
 - Simplify ESLint configuration and update to the latest version
 
 ### Fixed
