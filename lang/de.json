@@ -3444,6 +3444,9 @@
       "unknownPatternKeyKnowledgeConfirm":        "<p>Du besitzt nicht das erforderliche Schlüsselwissen um diesen Zauber zu erlernen.</p><p>Möchtest du trotzdem fortfahren?</p>",
       "versatilityTalentLimit":                   "Das Maximum an Talente die über Vielseitigkeit gelernt werden können ist bereits erreicht. Das reguläre Maximum entspricht dem Vielseitigkeits Rang.\n Soll das gewählte Talent trotzdem gelernt werden?"
     },
+    "DiceSoNice": {
+      "DepthPreset":                              "Earthdawn Dice – Gravurtiefe {depth}"
+    },
     "Document": {
       "create":                                   "Erstelle {type}",
       "name":                                     "Name",

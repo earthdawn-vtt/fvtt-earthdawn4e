@@ -204,6 +204,10 @@
             {
                 "id": "token-action-hud-ed4e",
                 "type": "module"
+            },
+            {
+                "id": "dice-so-nice",
+                "type": "module"
             }
         ]
     },
