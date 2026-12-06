@@ -3,13 +3,20 @@ import EdRollOptions from "../data/roll/common.mjs";
 import getDice from "../dice/step-tables.mjs";
 import * as ROLLS from "../config/rolls.mjs";
 
+const STEP_COMMAND_PATTERN = String.raw`/s\s*(?<step>\d+)`;
+const STEP_COMMAND = new RegExp( `^${STEP_COMMAND_PATTERN}\\s*$`, "i" );
+
 /**
  * Set up custom enrichers.
  */
 export function registerCustomEnrichers() {
+  const rollPattern = String.raw`@(?<type>roll)\(\s*(?<rollCmd>${STEP_COMMAND_PATTERN})\s*\)`;
+  const flavorPattern = String.raw`(?:\s*\((?<flavor>[^()]*)\))?`;
+  const testTypePattern = String.raw`(?:\s*\((?<testType>action|effect|damage)\))?`;
+
   CONFIG.TextEditor.enrichers.push(
     {
-      pattern:  /@(?<type>roll)\(\s*(?<rollCmd>\/s\s*\d+(?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)(?:\s*\((?<flavor>[^()]*)\))?(?:\s*\((?<testType>action|effect|damage)\))?/gi,
+      pattern:  new RegExp( rollPattern + flavorPattern + testTypePattern, "gi" ),
       enricher: enrichString,
     },
   );
@@ -67,24 +74,18 @@ function enrichRoll( match, options ) {
 /* -------------------------------------------- */
 
 /**
- * Convert the leading step to dice and preserve the complete remaining expression.
+ * Parse a positive integer step without additional expressions.
  * @param {string} command The step command to parse.
- * @returns {{step: number, formula: string}|null} The numeric step and validated dice expression, or null.
+ * @returns {{step: number}|null} The numeric step, or null.
  */
 function parseRollCommand( command ) {
-  const match = command.match( /^\/s\s*(?<step>\d+)(?<modifier>\s*(?:[+\-*/%][\s\S]*)?)$/i );
+  const match = command.match( STEP_COMMAND );
   if ( !match ) return null;
 
   const step = Number( match.groups.step );
   if ( !Number.isSafeInteger( step ) || step < 1 ) return null;
 
-  try {
-    const modifier = match.groups.modifier.trim();
-    const formula = `(${getDice( step ).trim()})${modifier ? ` ${modifier}` : ""}`;
-    return Roll.validate( formula ) ? { step, formula } : null;
-  } catch {
-    return null;
-  }
+  return { step };
 }
 
 /* -------------------------------------------- */
@@ -102,8 +103,16 @@ async function rollAction( event ) {
   const parsed = parseRollCommand( target.dataset.rollCmd );
   if ( !parsed ) return;
 
+  let formula;
+  try {
+    const dice = getDice( parsed.step ).trim();
+    formula = `(${dice})`;
+  } catch {
+    return;
+  }
+
   const roll = new EdRoll(
-    parsed.formula,
+    formula,
     {},
     new EdRollOptions( {
       step:       { base: parsed.step },
