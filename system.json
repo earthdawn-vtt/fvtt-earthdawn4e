@@ -2,14 +2,14 @@
     "id": "ed4e",
     "title": "Earthdawn",
     "description": "A system for playing the 4th edition of Earthdawn in Foundry VTT.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "compatibility": {
         "minimum": "14.362",
         "verified": "14.362"
     },
     "url": "https://github.com/earthdawn-vtt/fvtt-earthdawn4e",
     "manifest": "https://raw.githubusercontent.com/earthdawn-vtt/fvtt-earthdawn4e/refs/heads/main/system.json",
-    "download": "https://github.com/earthdawn-vtt/fvtt-earthdawn4e/releases/download/release-1.0.0/ed4e-release-1.0.0.zip",
+    "download": "https://github.com/earthdawn-vtt/fvtt-earthdawn4e/releases/download/release-1.1.0/ed4e-release-1.1.0.zip",
     "authors": [
         {
             "name": "Patrick Mohrmann",
