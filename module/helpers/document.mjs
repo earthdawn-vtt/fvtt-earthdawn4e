@@ -4,6 +4,7 @@ import { LoggerEd } from "../logging/logger.mjs";
 const logger = LoggerEd.getInstance();
 
 // region ED-ID index
+// The cache is per pack instance: a replaced compendium is a new object and never gets the old index.
 
 /**
  * @typedef EdidIndexEntry
@@ -14,12 +15,12 @@ const logger = LoggerEd.getInstance();
 /**
  * The EDID index of one pack: for each EDID, its entries in the order of the pack's index.
  * @typedef PackEdidIndex
- * @property {number} size - Size of `pack.index` when this was built, to detect changes we did not hear about.
+ * @property {number} size - Size of `pack.index` when this was built, a secondary check for changes we did not hear about.
  * @property {Map<string, EdidIndexEntry[]>} byEdid - Entries by EDID.
  */
 
-/** @type {Map<string, Promise<PackEdidIndex>>} Pack collection key (e.g. `"world.my-pack"`) to its index. */
-const packIndexes = new Map();
+/** @type {WeakMap<CompendiumCollection, Promise<PackEdidIndex>>} Pack instance to its EDID index. */
+let packIndexes = new WeakMap();
 
 /**
  * Build the EDID index of one pack.
@@ -46,13 +47,11 @@ async function buildPackIndex( pack ) {
  * @returns {Promise<PackEdidIndex>}   The pending EDID index of the pack.
  */
 function startBuild( pack ) {
-  const key = pack.collection;
   const promise = buildPackIndex( pack ).catch( ( error ) => {
-    logger.warn( `Could not build the EDID index of pack ${ key }`, error );
-    if ( packIndexes.get( key ) === promise ) packIndexes.delete( key );
+    if ( packIndexes.get( pack ) === promise ) packIndexes.delete( pack );
     throw error;
   } );
-  packIndexes.set( key, promise );
+  packIndexes.set( pack, promise );
   return promise;
 }
 
@@ -62,16 +61,16 @@ function startBuild( pack ) {
  * @returns {Promise<PackEdidIndex|null>} The index, or `null` if it could not be built.
  */
 async function getPackIndex( pack ) {
-  const key = pack.collection;
   try {
-    let promise = packIndexes.get( key ) ?? startBuild( pack );
+    let promise = packIndexes.get( pack ) ?? startBuild( pack );
     const cached = await promise;
     if ( cached.size === pack.index.size ) return cached;
     // stale: drop it (unless someone else already replaced it) and rebuild once
-    if ( packIndexes.get( key ) === promise ) packIndexes.delete( key );
-    promise = packIndexes.get( key ) ?? startBuild( pack );
+    if ( packIndexes.get( pack ) === promise ) packIndexes.delete( pack );
+    promise = packIndexes.get( pack ) ?? startBuild( pack );
     return await promise;
-  } catch {
+  } catch ( error ) {
+    logger.error( `ED4E: could not read the EDID index of pack ${ pack.collection }`, error );
     return null;
   }
 }
@@ -114,8 +113,12 @@ export async function getGlobalItemUuidsByEdid( edid, type ) {
  * @param {string} [packCollection]  Collection key of the pack, e.g. `"world.my-pack"`.
  */
 export function invalidateEdidIndex( packCollection ) {
-  if ( packCollection ) packIndexes.delete( packCollection );
-  else packIndexes.clear();
+  if ( !packCollection ) {
+    packIndexes = new WeakMap();
+    return;
+  }
+  const pack = game.packs.get( packCollection );
+  if ( pack ) packIndexes.delete( pack );
 }
 
 // endregion
