@@ -3565,7 +3565,7 @@
         "talentOptions":                          "Optional Talents"
       },
       "Thread": {
-        "defaultName":                            "Thread"
+        "defaultName":                            "Thread from {fromActor} to {threadTarget}"
       }
     },
     "Journal": {
