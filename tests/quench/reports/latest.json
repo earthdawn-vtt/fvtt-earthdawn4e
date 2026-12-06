@@ -1,13 +1,13 @@
 {
   "stats": {
-    "suites": 19,
-    "tests": 23,
-    "passes": 23,
+    "suites": 21,
+    "tests": 32,
+    "passes": 32,
     "pending": 0,
     "failures": 0,
-    "start": "2026-05-22T17:10:48.881Z",
-    "end": "2026-05-22T17:10:48.955Z",
-    "duration": 74
+    "start": "2026-12-05T19:12:10.872Z",
+    "end": "2026-12-05T19:12:13.717Z",
+    "duration": 2845
   },
   "tests": [
     {
@@ -23,7 +23,7 @@
       "title": "should create a basic NPC actor",
       "fullTitle": "ed4e.actor_root Actor Creation should create a basic NPC actor",
       "file": null,
-      "duration": 10,
+      "duration": 13,
       "currentRetry": 0,
       "speed": "fast",
       "err": {}
@@ -122,7 +122,7 @@
       "title": "should return a valid dice string for all steps in [1, 100]",
       "fullTitle": "ed4e.dice_root Step Tables 3rd Edition Range Validation (Property-based) should return a valid dice string for all steps in [1, 100]",
       "file": null,
-      "duration": 1,
+      "duration": 2,
       "currentRetry": 0,
       "speed": "fast",
       "err": {}
@@ -131,7 +131,7 @@
       "title": "should throw for any step outside [1, 100]",
       "fullTitle": "ed4e.dice_root Step Tables 3rd Edition Range Validation (Property-based) should throw for any step outside [1, 100]",
       "file": null,
-      "duration": 3,
+      "duration": 2,
       "currentRetry": 0,
       "speed": "fast",
       "err": {}
@@ -191,12 +191,75 @@
       "err": {}
     },
     {
-      "title": "should be implemented",
-      "fullTitle": "ed4e.effects_root Effects should be implemented",
+      "title": "evaluates an Earthdawn roll assembled from parsed terms",
+      "fullTitle": "ed4e.dice_root EdRoll integration evaluates an Earthdawn roll assembled from parsed terms",
       "file": null,
       "duration": 1,
       "currentRetry": 0,
       "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "evaluates a nested formula with a dice pool through Foundry's roll factory",
+      "fullTitle": "ed4e.dice_root EdRoll integration evaluates a nested formula with a dice pool through Foundry's roll factory",
+      "file": null,
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "uses a dummy roll even with a formula and Step",
+      "fullTitle": "ed4e.dice_root EdRoll integration uses a dummy roll even with a formula and Step",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "uses a supplied formula before the Step",
+      "fullTitle": "ed4e.dice_root EdRoll integration uses a supplied formula before the Step",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "uses the Step when the formula is empty",
+      "fullTitle": "ed4e.dice_root EdRoll integration uses the Step when the formula is empty",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "allows an empty roll before the factory attaches terms",
+      "fullTitle": "ed4e.dice_root EdRoll integration allows an empty roll before the factory attaches terms",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "restores an evaluated Step and Karma roll with its dice groups and modifiers",
+      "fullTitle": "ed4e.dice_root EdRoll integration restores an evaluated Step and Karma roll with its dice groups and modifiers",
+      "file": null,
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "persists activation before the editor opens and resolves effects by embedded ID",
+      "fullTitle": "ed4e.effects_root Item effect activation persists activation before the editor opens and resolves effects by embedded ID",
+      "file": null,
+      "duration": 636,
+      "currentRetry": 0,
+      "speed": "slow",
       "err": {}
     },
     {
@@ -215,6 +278,24 @@
       "duration": 0,
       "currentRetry": 0,
       "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "returns the same UUIDs in the same order as getAllDocuments",
+      "fullTitle": "ed4e.system_root EDID index returns the same UUIDs in the same order as getAllDocuments",
+      "file": null,
+      "duration": 2019,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "is not slower than getAllDocuments for 150 lookups",
+      "fullTitle": "ed4e.system_root EDID index is not slower than getAllDocuments for 150 lookups",
+      "file": null,
+      "duration": 93,
+      "currentRetry": 0,
+      "speed": "slow",
       "err": {}
     }
   ],
@@ -234,7 +315,7 @@
       "title": "should create a basic NPC actor",
       "fullTitle": "ed4e.actor_root Actor Creation should create a basic NPC actor",
       "file": null,
-      "duration": 10,
+      "duration": 13,
       "currentRetry": 0,
       "speed": "fast",
       "err": {}
@@ -333,7 +414,7 @@
       "title": "should return a valid dice string for all steps in [1, 100]",
       "fullTitle": "ed4e.dice_root Step Tables 3rd Edition Range Validation (Property-based) should return a valid dice string for all steps in [1, 100]",
       "file": null,
-      "duration": 1,
+      "duration": 2,
       "currentRetry": 0,
       "speed": "fast",
       "err": {}
@@ -342,7 +423,7 @@
       "title": "should throw for any step outside [1, 100]",
       "fullTitle": "ed4e.dice_root Step Tables 3rd Edition Range Validation (Property-based) should throw for any step outside [1, 100]",
       "file": null,
-      "duration": 3,
+      "duration": 2,
       "currentRetry": 0,
       "speed": "fast",
       "err": {}
@@ -402,12 +483,75 @@
       "err": {}
     },
     {
-      "title": "should be implemented",
-      "fullTitle": "ed4e.effects_root Effects should be implemented",
+      "title": "evaluates an Earthdawn roll assembled from parsed terms",
+      "fullTitle": "ed4e.dice_root EdRoll integration evaluates an Earthdawn roll assembled from parsed terms",
       "file": null,
       "duration": 1,
       "currentRetry": 0,
       "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "evaluates a nested formula with a dice pool through Foundry's roll factory",
+      "fullTitle": "ed4e.dice_root EdRoll integration evaluates a nested formula with a dice pool through Foundry's roll factory",
+      "file": null,
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "uses a dummy roll even with a formula and Step",
+      "fullTitle": "ed4e.dice_root EdRoll integration uses a dummy roll even with a formula and Step",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "uses a supplied formula before the Step",
+      "fullTitle": "ed4e.dice_root EdRoll integration uses a supplied formula before the Step",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "uses the Step when the formula is empty",
+      "fullTitle": "ed4e.dice_root EdRoll integration uses the Step when the formula is empty",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "allows an empty roll before the factory attaches terms",
+      "fullTitle": "ed4e.dice_root EdRoll integration allows an empty roll before the factory attaches terms",
+      "file": null,
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "restores an evaluated Step and Karma roll with its dice groups and modifiers",
+      "fullTitle": "ed4e.dice_root EdRoll integration restores an evaluated Step and Karma roll with its dice groups and modifiers",
+      "file": null,
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "persists activation before the editor opens and resolves effects by embedded ID",
+      "fullTitle": "ed4e.effects_root Item effect activation persists activation before the editor opens and resolves effects by embedded ID",
+      "file": null,
+      "duration": 636,
+      "currentRetry": 0,
+      "speed": "slow",
       "err": {}
     },
     {
@@ -426,6 +570,24 @@
       "duration": 0,
       "currentRetry": 0,
       "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "returns the same UUIDs in the same order as getAllDocuments",
+      "fullTitle": "ed4e.system_root EDID index returns the same UUIDs in the same order as getAllDocuments",
+      "file": null,
+      "duration": 2019,
+      "currentRetry": 0,
+      "speed": "slow",
+      "err": {}
+    },
+    {
+      "title": "is not slower than getAllDocuments for 150 lookups",
+      "fullTitle": "ed4e.system_root EDID index is not slower than getAllDocuments for 150 lookups",
+      "file": null,
+      "duration": 93,
+      "currentRetry": 0,
+      "speed": "slow",
       "err": {}
     }
   ]

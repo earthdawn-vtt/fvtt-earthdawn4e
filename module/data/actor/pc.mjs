@@ -199,16 +199,19 @@ export default class PcData extends NamegiverTemplate {
       if ( !abilities.find( item => item.system.edid === edidQuestorDevotion ) ) {
 
         let questorDevotion = await getSingleGlobalItemByEdid( edidQuestorDevotion, SYSTEM_TYPES.Item.devotion );
-        questorDevotion ??= await Item.create( DOCUMENT_DATA.documentData.Item.devotion.questor );
+        // Make sure a questor devotion exists outside of the character: create a world item if none was found
+        questorDevotion ??= await Item.create( foundry.utils.mergeObject(
+          foundry.utils.deepClone( DOCUMENT_DATA.documentData.Item.devotion.questor ),
+          { system: { edid: edidQuestorDevotion } },
+        ) );
 
-        await questorDevotion.update( {
-          system: {
-            edid:  edidQuestorDevotion,
-            level: 1,
-          },
-        } );
+        // Only modify a copy of the data, never the source (possibly compendium) item
+        const questorDevotionData = questorDevotion.toObject();
+        delete questorDevotionData._id;
+        questorDevotionData.system.edid = edidQuestorDevotion;
+        questorDevotionData.system.level = 1;
 
-        abilities.push( questorDevotion );
+        abilities.push( questorDevotionData );
       }
     }
     const spellDocuments = await generation.spellDocuments;
@@ -314,8 +317,8 @@ export default class PcData extends NamegiverTemplate {
     const content = `
     <p>${ _loc( "ED.Dialogs.Legend.Rules.attributeIncreaseShortRequirements", {trainingsTimeAttribute: attributeEnhanceStep, learningTime: attributeField.step, trainingCost: attributeField.step * 10 } ) }</p>
     ${ Object.entries( increaseValidationData ).map( ( [ key, value ] ) => {
-    return `<div class="flex-row">${ key }: <i class="fa-solid ${ value ? "fa-hexagon-check" : "fa-hexagon-xmark" }"></i></div>`;
-  } ).join( "" ) }
+      return `<div class="flex-row">${ key }: <i class="fa-solid ${ value ? "fa-hexagon-check" : "fa-hexagon-xmark" }"></i></div>`;
+    } ).join( "" ) }
     `;
 
     let spendLp = useLp;

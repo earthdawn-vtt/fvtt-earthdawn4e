@@ -37,7 +37,7 @@ export const defaultEdIds = {
   languageRW:          "language-rw",
   languageSpeak:       "language-speak",
   patterncraft:        "patterncraft",
-  questorDevotion:     "questor-devotion",
+  questorDevotion:     "devotion-questor",
   spellMatrix:         "matrix",
   spellcasting:        "spellcasting",
   threadWeaving:       "thread-weaving",
