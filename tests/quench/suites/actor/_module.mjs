@@ -1,5 +1,4 @@
 import creation from "./creation.quench.mjs";
-import characterGenerationSkills from "./character-generation-skills.quench.mjs";
 // import properties from "./properties.mjs";
 
 /**
@@ -8,6 +7,5 @@ import characterGenerationSkills from "./character-generation-skills.quench.mjs"
  */
 export default ( context ) => {
   creation( context );
-  characterGenerationSkills( context );
   // properties(context);
 };

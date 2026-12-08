@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Fixed
+
+- List each starting language skill once in the character creation wizard (#3980).
+
 ## [1.1.0] - 2026-12-06
 
 ### Added
@@ -25,8 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix Step rolls and parenthesized dice formulas on Foundry 14.371 (#4041).
 
 - Fix Earthdawn roll construction from parsed terms on Foundry 14.371 (#4041).
-
-- Show each assigned skill ED-ID only once in the character creation wizard (#3980).
 
 - Fix overflowing LP Tracking settings in smaller frames (#3976).
 
