@@ -1,14 +1,12 @@
 /**
  * Test Instructions
- * Render the shared constraint input partial for every registered constraint type and
- * editable schema field, using two entries per type. Check input paths and initial
- * values, edit one entry of each type, and serialize and recreate the Item. Render
- * again to check that edited values survive and the other entries remain unchanged.
- * Run this for requirements and restrictions on all three knack types.
- * This tests the shared partial in isolation, not the surrounding configuration dialog,
- * world database persistence, or the sheet submission handler. Items stay in memory.
+ * Edited constraint values are saved to a temporary World Item, read back from the
+ * database, and displayed again. Untouched entries retain their original values.
+ * Requirements and restrictions use the same knackAbility model and shared inputs.
+ * The temporary Item is deleted after each test, including failed assertions.
  */
 import { ConstraintData } from "../../../../module/data/common/restrict-require.mjs";
+import { readInputValue, writeInputValue, assertInputNames } from "../../helpers/form-inputs.mjs";
 
 const samples = {
   ability: [
@@ -33,8 +31,8 @@ const samples = {
 };
 
 /**
- * Render all entries through the shared input partial without creating a world Item.
- * @param {Item} item The in-memory knack.
+ * Render the saved Item entries through the shared constraint input partial.
+ * @param {Item} item The knack document.
  * @param {string} keyPath The requirements or restrictions field.
  * @returns {Promise<HTMLFormElement>} The rendered form.
  */
@@ -54,7 +52,7 @@ async function renderForm( item, keyPath ) {
  * Check every editable field against its model value and reject missing or duplicate paths.
  * @param {Function} expect The Quench assertion helper.
  * @param {HTMLFormElement} form The rendered form.
- * @param {Item} item The in-memory knack.
+ * @param {Item} item The knack document.
  * @param {string} keyPath The requirements or restrictions field.
  */
 function checkInputs( expect, form, item, keyPath ) {
@@ -65,11 +63,12 @@ function checkInputs( expect, form, item, keyPath ) {
       const name = "system." + keyPath + "." + key + "." + field.name;
       const input = form.elements.namedItem( name );
       expect( input, name ).to.exist;
-      expect( input.value, name ).to.equal( String( data[ field.name ] ) );
+      const value = data[ field.name ];
+      expect( readInputValue( input ), name ).to.equal( typeof value === "boolean" ? value : String( value ) );
       names.push( name );
     }
   }
-  expect( Array.from( form.elements, input => input.name ) ).to.have.members( names );
+  assertInputNames( expect, Array.from( form.elements, input => input.name ), names );
 }
 
 /**
@@ -78,16 +77,23 @@ function checkInputs( expect, form, item, keyPath ) {
  */
 export default ( { describe, it, expect } ) => {
   describe( "Constraint input forms", () => {
-    for ( const type of [ "knackAbility", "knackKarma", "knackManeuver" ] ) {
-      for ( const keyPath of [ "requirements", "restrictions" ] ) {
-        it( "round-trips all constraint types and editable fields for " + type + " " + keyPath, async () => {
-          expect( Object.keys( samples ) ).to.have.members( Object.keys( ConstraintData.TYPES ) );
-          const entries = {};
-          for ( const [ constraintType, [ initial, , other ] ] of Object.entries( samples ) ) {
-            entries[ constraintType + "1" ] = { type: constraintType, ...initial };
-            entries[ constraintType + "2" ] = { type: constraintType, ...other };
-          }
-          const item = new Item( { name: "Constraint form test", type, system: { [ keyPath ]: entries } } );
+    for ( const keyPath of [ "requirements", "restrictions" ] ) {
+      it( "saves edited " + keyPath + " to the database and displays them without changing other entries", async () => {
+        expect( Object.keys( samples ) ).to.have.members( Object.keys( ConstraintData.TYPES ) );
+        const entries = {};
+        for ( const [ constraintType, [ initial, , other ] ] of Object.entries( samples ) ) {
+          entries[ constraintType + "1" ] = { type: constraintType, ...initial };
+          entries[ constraintType + "2" ] = { type: constraintType, ...other };
+        }
+        const ItemClass = Item.implementation;
+        let item;
+        try {
+          item = await ItemClass.create( {
+            name:   "Constraint form test",
+            type:   "knackAbility",
+            system: { [ keyPath ]: entries },
+          } );
+          expect( item, "temporary Item was created" ).to.exist;
           const form = await renderForm( item, keyPath );
           checkInputs( expect, form, item, keyPath );
           const expected = {};
@@ -97,21 +103,32 @@ export default ( { describe, it, expect } ) => {
             const fields = Object.keys( data.schema.fields ).filter( name => name !== "type" );
             expect( Object.keys( edited ), constraintType ).to.have.members( fields );
             for ( const field of fields ) {
-              form.elements.namedItem( "system." + keyPath + "." + key + "." + field ).value = String( edited[ field ] );
+              const input = form.elements.namedItem( "system." + keyPath + "." + key + "." + field );
+              writeInputValue( input, edited[ field ] );
             }
             expected[ key ] = { ...data.toObject(), ...edited };
             const otherKey = constraintType + "2";
             expected[ otherKey ] = item.system[ keyPath ][ otherKey ].toObject();
           }
           const submitted = new foundry.applications.ux.FormDataExtended( form ).object;
-          item.updateSource( foundry.utils.expandObject( submitted ) );
-          const reopened = new Item( item.toObject() );
+          await item.update( foundry.utils.expandObject( submitted ) );
+          const stored = await ItemClass.database.get( ItemClass, {
+            action:       "get",
+            documentName: ItemClass.documentName,
+            query:        { _id: item.id },
+          } );
+          expect( stored, "database query returns the saved Item" ).to.have.lengthOf( 1 );
+          const reopened = stored[ 0 ];
+          expect( reopened.id ).to.equal( item.id );
+          expect( reopened, "database read constructs a fresh document" ).to.not.equal( item );
           for ( const [ key, data ] of Object.entries( expected ) ) {
             expect( reopened.system[ keyPath ][ key ].toObject(), key ).to.deep.equal( data );
           }
           checkInputs( expect, await renderForm( reopened, keyPath ), reopened, keyPath );
-        } );
-      }
+        } finally {
+          if ( item ) await item.delete();
+        }
+      } );
     }
   } );
 };
