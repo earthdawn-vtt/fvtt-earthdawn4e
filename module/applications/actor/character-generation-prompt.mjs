@@ -208,6 +208,16 @@ export default class CharacterGenerationPrompt extends ApplicationEd {
    */
   static async waitPrompt( charGenData, options = {} ) {
     const data = charGenData ?? new CharacterGenerationData();
+    const edidLanguageSpeak = getSetting( "edidLanguageSpeak" );
+    const edidLanguageRW = getSetting( "edidLanguageRW" );
+    const seenLanguageEdids = new Set();
+    const isAvailableSkill = ( { system: { tier, edid } } ) => {
+      if ( tier !== "novice" ) return false;
+      if ( edid !== edidLanguageSpeak && edid !== edidLanguageRW ) return true;
+      if ( seenLanguageEdids.has( edid ) ) return false;
+      seenLanguageEdids.add( edid );
+      return true;
+    };
 
     const docCollections = {
       namegivers:   await getAllDocuments( "Item", SYSTEM_TYPES.Item.namegiver, false, "OBSERVER" ),
@@ -218,8 +228,8 @@ export default class CharacterGenerationPrompt extends ApplicationEd {
         SYSTEM_TYPES.Item.skill,
         false,
         "OBSERVER",
-        [ "system.tier" ],
-        ( x ) => x.system.tier === "novice",
+        [ "system.tier", "system.edid" ],
+        isAvailableSkill,
       ),
       spells: await getAllDocuments(
         "Item",
@@ -238,8 +248,6 @@ export default class CharacterGenerationPrompt extends ApplicationEd {
     };
 
     // add the language skills manually, so we can localize them and assert the correct edid
-    const edidLanguageSpeak = getSetting( "edidLanguageSpeak" );
-    const edidLanguageRW = getSetting( "edidLanguageRW" );
     let skillLanguageSpeak = docCollections.skills.find( skill => skill.system.edid === edidLanguageSpeak );
     let skillLanguageRW = docCollections.skills.find( skill => skill.system.edid === edidLanguageRW );
 
