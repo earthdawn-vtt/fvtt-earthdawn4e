@@ -49,5 +49,11 @@
     "documentation/**",
     "docs/**"
   ],
+  "overrides":             [
+    {
+      "filename": "README.md",
+      "words":    ["FASA", "mian"]
+    }
+  ],
   "useGitignore":          true
 }
