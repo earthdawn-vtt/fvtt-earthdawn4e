@@ -529,9 +529,9 @@ export default class PcData extends NamegiverTemplate {
 
     // item based
 
-    this.characteristics.health.unconscious += this.#durabilityUnconsciousness - this.characteristics.health.bloodMagic.damage;
-    // death rating is calculated in derived data as it needs the durabilityBonus which
-    // depends on active effects
+    this.characteristics.health.unconscious += this.#durabilityUnconsciousness;
+    // Apply blood damage after derived effects so both ratings use the same total.
+    // Death rating is calculated independently after derived effects.
   }
 
   /**
@@ -649,20 +649,15 @@ export default class PcData extends NamegiverTemplate {
   }
 
   /**
-   * Prepare the unconsciousness and death rating based on the durability unconscious rating,
-   * toughness and the highest discipline circle.
+   * Calculate death rating independently of unconscious-rating effects, then apply
+   * the final blood magic damage total once to each rating.
    */
   #prepareDerivedHealth() {
-    this.characteristics.health.death = this.characteristics.health.unconscious + this.attributes.tou.step;
-
-    const maxCircle = Math.max(
-      ...this.parent.itemTypes.discipline.map(
-        item => item.system.level
-      ),
-      0
-    );
-
-    this.characteristics.health.death += maxCircle - this.characteristics.health.bloodMagic.damage;
+    const maxCircle = Math.max( ...this.parent.itemTypes.discipline.map( item => item.system.level ), 0 );
+    const health = this.characteristics.health;
+    health.unconscious -= health.bloodMagic.damage;
+    health.death = this.attributes.tou.value * 2 + this.#durabilityUnconsciousness
+      + this.attributes.tou.step + maxCircle - health.bloodMagic.damage;
   }
 
   /**
