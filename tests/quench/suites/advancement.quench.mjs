@@ -2,9 +2,7 @@ import ClassAdvancementDialog from "../../../module/applications/advancement/cla
 import LearnSpellPrompt from "../../../module/applications/advancement/learn-spell.mjs";
 
 /**
- * Advance a test Actor through the original dialogs and item-learning workflow.
- * Check that the chosen option, circle abilities and spells are added, and other spells are not.
- * Dialog actions are limited to this test's Actor; its hooks, dialogs and documents are cleaned up afterward.
+ * Register the circle advancement suite.
  * @param {object} context The Quench test context.
  */
 export default ( { describe, it, expect } ) => {
