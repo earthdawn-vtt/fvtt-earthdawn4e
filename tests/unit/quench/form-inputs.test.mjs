@@ -1,8 +1,3 @@
-/**
- * Test Instructions
- * Verify the Quench form helpers handle both checkbox states and text, number, and single-select fields.
- * Reject repeated, missing, or unexpected input names without loading Foundry.
- */
 import { describe, expect, it } from "vitest";
 import { readInputValue, writeInputValue, assertInputNames } from "../../quench/helpers/form-inputs.mjs";
 

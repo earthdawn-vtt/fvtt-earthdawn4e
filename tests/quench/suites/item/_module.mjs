@@ -1,7 +1,3 @@
-/**
- * Test Instructions
- * Register the generic constraint input form tests for knack Items.
- */
 import constraints from "./constraints.quench.mjs";
 
 /**

@@ -1,10 +1,4 @@
 /**
- * Test Instructions
- * Test-only helpers read and edit text, number, and single-select fields and check
- * their input names. Checkbox values use checked; the other fields use value.
- */
-
-/**
  * Read the value exposed by a form control.
  * @param {HTMLInputElement|HTMLSelectElement} input The control to read.
  * @returns {boolean|string} Its checkbox state or the value for text, number, and single-select fields.

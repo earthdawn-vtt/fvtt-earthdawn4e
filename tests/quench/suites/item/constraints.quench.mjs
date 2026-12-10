@@ -1,10 +1,3 @@
-/**
- * Test Instructions
- * Edited constraint values are saved to a temporary World Item, read back from the
- * database, and displayed again. Untouched entries retain their original values.
- * Requirements and restrictions use the same knackAbility model and shared inputs.
- * The temporary Item is deleted after each test, including failed assertions.
- */
 import { ConstraintData } from "../../../../module/data/common/restrict-require.mjs";
 import { readInputValue, writeInputValue, assertInputNames } from "../../helpers/form-inputs.mjs";
 
