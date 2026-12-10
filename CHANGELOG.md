@@ -26,7 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix Earthdawn roll construction from parsed terms on Foundry 14.371 (#4041).
 
-- Fix overflowing LP Tracking settings in smaller frames (#3976).
+- Fix overflowing LP Tracking settings in smaller frames (#3976).^
+
+- Fix spell selection, selected-spell previews, and learning multiple spells during circle advancement (#3978).
 
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
 
