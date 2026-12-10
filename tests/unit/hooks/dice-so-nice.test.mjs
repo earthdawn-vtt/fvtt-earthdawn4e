@@ -1,11 +1,7 @@
-/* Test Instructions
- * Simulate the Dice So Nice API. Verify the three strengths, the normal map fallback,
- * and that each adjustable preset retains all six standard dice with Earthdawn symbols.
- */
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import diceSoNice, { registerDicePresets } from "../../module/hooks/dice-so-nice.mjs";
+import diceSoNice, { registerDicePresets } from "../../../module/hooks/dice-so-nice.mjs";
 
 const moduleId = "dice-so-nice";
 const customizableId = "earthdawn-dice-customizable";
@@ -100,7 +96,7 @@ describe( "Earthdawn dice carving depths", () => {
 
     expect( dice3d.addSystem ).not.toHaveBeenCalled();
     expect( dice3d.addDicePreset ).not.toHaveBeenCalled();
-    expect( existsSync( new URL( "../../fonts/earthdawn-dice-font.ttf", import.meta.url ) ) ).toBe( true );
+    expect( existsSync( new URL( "../../../fonts/earthdawn-dice-font.ttf", import.meta.url ) ) ).toBe( true );
   } );
 
   it( "registers three increasing depths with the same dice and gold coin", () => {
@@ -140,7 +136,7 @@ describe( "Earthdawn dice carving depths", () => {
           labels: [ ...Array.from( { length: size - 1 }, ( _, index ) => String( index + 1 ) ), symbol ],
           ...( labelScales[size] ? { labelScale: labelScales[size] } : {} )
         } );
-        expect( existsSync( new URL( `../../assets/dice-so-nice/symbols/${type}.png`, import.meta.url ) ) ).toBe( true );
+        expect( existsSync( new URL( `../../../assets/dice-so-nice/symbols/${type}.png`, import.meta.url ) ) ).toBe( true );
       }
     }
     expect( strengths ).toEqual( [ 0.25, 1.65, 4.25 ] );
