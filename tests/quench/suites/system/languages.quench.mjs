@@ -1,7 +1,3 @@
-// Test Instructions
-// Read the registered language field after Foundry localization and check its translated defaults.
-// Change one returned default list and check that the next list is unaffected. No world settings are saved.
-
 /**
  * Tests language setting defaults using the initialized Foundry runtime.
  * @param {object} context The Quench test context.
