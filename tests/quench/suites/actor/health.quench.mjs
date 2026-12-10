@@ -1,9 +1,3 @@
-// Test Instructions
-// In a development world with Quench, load tests/quench/index.mjs for this session
-// and run the ED4E: Health batch. Use real in-memory Actor, Item, and Effect models
-// to equip blood items, apply/disable effects, and recalculate health ratings.
-// No documents are saved to the world. Do not add a production startup import.
-
 import { SYSTEM_TYPES } from "../../../../module/constants/constants.mjs";
 
 const disciplineId = foundry.utils.randomID();
