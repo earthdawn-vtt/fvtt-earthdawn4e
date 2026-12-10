@@ -1,10 +1,4 @@
 /**
- * Test Instructions: Edit all four text fields of a thread item rank and leave each field.
- * Add an active effect immediately after the edits. Check the stored rank data and reopen
- * the sheet to confirm the edits persist and another rank retains its existing values.
- */
-
-/**
  * Registers the thread item text persistence test.
  * @param {object} context - The Quench test context.
  * @param {Function} context.describe - Defines a test suite.
