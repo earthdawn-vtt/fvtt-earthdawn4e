@@ -1,4 +1,5 @@
 import edidIndexTests from "./edid-index.quench.mjs";
+import languages from "./languages.quench.mjs";
 
 /**
  * System test suite.
@@ -8,9 +9,9 @@ export default ( context ) => {
   const { describe, it, expect } = context;
   describe( "System", () => {
     it( "should be initialized", () => {
-      // eslint-disable-next-line no-unused-expressions
-      expect( game.ed4e ).to.exist;
+      expect( game.ed4e ).to.be.an( "object" );
     } );
   } );
   edidIndexTests( context );
+  languages( context );
 };
