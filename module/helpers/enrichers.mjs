@@ -3,13 +3,20 @@ import EdRollOptions from "../data/roll/common.mjs";
 import getDice from "../dice/step-tables.mjs";
 import * as ROLLS from "../config/rolls.mjs";
 
+const STEP_COMMAND_PATTERN = String.raw`/s\s*(?<step>\d+)`;
+const STEP_COMMAND = new RegExp( `^${STEP_COMMAND_PATTERN}\\s*$`, "i" );
+
 /**
  * Set up custom enrichers.
  */
 export function registerCustomEnrichers() {
+  const rollPattern = String.raw`@(?<type>roll)\(\s*(?<rollCmd>${STEP_COMMAND_PATTERN})\s*\)`;
+  const flavorPattern = String.raw`(?:\s*\((?<flavor>[^()]*)\))?`;
+  const testTypePattern = String.raw`(?:\s*\((?<testType>action|effect|damage)\))?`;
+
   CONFIG.TextEditor.enrichers.push(
     {
-      pattern:  /@(?<type>roll)\(\s*(?<rollCmd>\/s\s*\d+(?:\s*\+\s*\d+)?)\s*\)(?:\((?<flavor>(?:[\u00C0-\u1FFF\u2C00-\uD7FF\w]+\s?)*)\))?(?:\((?<testType>action|effect|damage)\))?/gi,
+      pattern:  new RegExp( rollPattern + flavorPattern + testTypePattern, "gi" ),
       enricher: enrichString,
     },
   );
@@ -37,32 +44,48 @@ async function enrichString( match, options ) {
 
 /**
  * Parse the embedded roll and provide the appropriate content.
- * @param {RegExpMatchArray} match   The regular expression match result.
- * @param {EnrichmentOptions} options  Options provided to customize text enrichment.
- * @returns {HTMLElement|null}   An HTML link if the check could be built, otherwise null.
+ * @param {RegExpMatchArray} match     The regular expression match result.
+ * @param {EnrichmentOptions} options Options provided to customize text enrichment.
+ * @returns {HTMLElement|null}        An HTML link if the check could be built, otherwise null.
  */
-async function enrichRoll( match, options ) {
+function enrichRoll( match, options ) {
+  const rollCmd = match.groups.rollCmd.trim();
+  if ( !parseRollCommand( rollCmd ) ) return null;
 
-  const rollCmd = match.groups.rollCmd;
-  const rollFlavor = match.groups.flavor;
-  const testType = match.groups.testType ?? "arbitrary";
+  const rollFlavor = match.groups.flavor?.trim() ?? "";
+  const requestedTestType = match.groups.testType?.toLowerCase() ?? "arbitrary";
+  const testType = requestedTestType === "damage" ? "effect" : requestedTestType;
 
-  const textRollFormula = rollCmd.replace(
-    "/s",
-    _loc( "ED.Journal.TextEnricher.step"
-    ) );
-  const textTestType = ( testType === "arbitrary" )
-    ? ""
-    : `${ROLLS.testTypes[testType].label}:&nbsp;`;
+  const textRollFormula = rollCmd.replace( /^\/s/i, _loc( "ED.Journal.TextEnricher.step" ) );
+  const textTestType = testType === "arbitrary" ? "" : `${ROLLS.testTypes[testType].label}:\u00a0`;
+  const rollElement = document.createElement( "a" );
+  rollElement.className = "journal--roll strong";
+  rollElement.dataset.rollCmd = rollCmd;
+  rollElement.dataset.rollFlavor = rollFlavor;
+  rollElement.dataset.testType = testType;
+  rollElement.title = _loc( "X.Click to roll" );
 
-  const rollElement = `
-            <a class="journal--roll strong" data-roll-cmd="${rollCmd}" data-roll-flavor="${rollFlavor}" 
-              data-test-type="${testType}" title="${_loc( "X.Click to roll" )}">
-              <i class="fas fa-regular fa-dice"></i>
-              ${textTestType}${textRollFormula}&nbsp;${rollFlavor}
-            </a>`;
+  const icon = document.createElement( "i" );
+  icon.className = "fas fa-regular fa-dice";
+  rollElement.append( icon, `${textTestType}${textRollFormula}${rollFlavor ? `\u00a0${rollFlavor}` : ""}` );
+  return rollElement;
+}
 
-  return $( rollElement )[0];
+/* -------------------------------------------- */
+
+/**
+ * Parse a positive integer step without additional expressions.
+ * @param {string} command The step command to parse.
+ * @returns {{step: number}|null} The numeric step, or null.
+ */
+function parseRollCommand( command ) {
+  const match = command.match( STEP_COMMAND );
+  if ( !match ) return null;
+
+  const step = Number( match.groups.step );
+  if ( !Number.isSafeInteger( step ) || step < 1 ) return null;
+
+  return { step };
 }
 
 /* -------------------------------------------- */
@@ -77,24 +100,26 @@ async function rollAction( event ) {
   if ( !target ) return;
   event.stopPropagation();
 
-  // replace all whitespace in the roll formula
-  const [ step, modifier ] = target.dataset.rollCmd.replaceAll( /\s*/g, "" ).replace( "/s", "" ).split( "+" );
-  const formula = getDice( step ).trim();
-  let roll; 
-  
-  roll = new EdRoll(
-    `(${formula} ${modifier ? "+" : "" } ${modifier ?? "" })[${target.dataset.flavor}]`,
+  const parsed = parseRollCommand( target.dataset.rollCmd );
+  if ( !parsed ) return;
+
+  let formula;
+  try {
+    const dice = getDice( parsed.step ).trim();
+    formula = `(${dice})`;
+  } catch {
+    return;
+  }
+
+  const roll = new EdRoll(
+    formula,
     {},
     new EdRollOptions( {
-      step: {
-        base: step,
-      },
+      step:       { base: parsed.step },
       chatFlavor: target.dataset.rollFlavor,
       testType:   target.dataset.testType,
     } )
   );
-  
-  
 
   return roll.toMessage();
 }

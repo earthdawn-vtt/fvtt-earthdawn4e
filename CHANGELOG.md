@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initialize default world languages after localization so new worlds show translated language names instead of localization keys (#3982).
 
+- Fix the extra zero in the chat step shown for journal roll links such as `@Roll(/s 10)` (#3984).
+
 - Fix the manifest url so automatic updates in the Foundry VTT package manager work.
 
 ### Removed
