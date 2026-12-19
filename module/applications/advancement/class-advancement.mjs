@@ -4,6 +4,7 @@ import ApplicationEd from "../api/application.mjs";
 import { SYSTEM_TYPES } from "../../constants/constants.mjs";
 import * as SYSTEM from "../../config/system.mjs";
 import { getAllDocuments } from "../../helpers/document.mjs";
+import { linkForUuid } from "../../helpers/formatting.mjs";
 import { getSetting } from "../../helpers/settings.mjs";
 
 const { isEmpty } = foundry.utils;
@@ -261,8 +262,6 @@ export default class ClassAdvancementDialog extends ApplicationEd {
       || !isEmpty( this.abilityUuidsByPoolType.special );
     context.abilitiesGained = this.abilityUuidsByPoolType;
 
-    context.effectsGained = this.effectsGained;
-
     context.spellsGained = this.selectedSpells;
 
     context.resourceStep = {
@@ -288,6 +287,9 @@ export default class ClassAdvancementDialog extends ApplicationEd {
         context.buttons.push( this.buttonContinue );
         break;
       case "summary":
+        context.effectLinks = await Promise.all(
+          Array.from( this.effectsGained, uuid => linkForUuid( uuid ) )
+        );
         context.buttons.push( this.buttonGoBack );
         context.buttons.push( this.buttonComplete );
         break;
