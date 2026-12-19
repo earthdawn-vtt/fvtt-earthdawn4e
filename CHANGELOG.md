@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix overflowing LP Tracking settings in smaller frames (#3976).
 
+- Fix knack requirement and restriction fields failing to display and save their configured values (#4010).
+
 - Initialize default world languages after localization so new worlds show translated language names instead of localization keys (#3982).
 
 - Fix the extra zero in the chat step shown for journal roll links such as `@Roll(/s 10)` (#3984).
