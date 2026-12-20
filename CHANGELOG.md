@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add three customizable Earthdawn dice carving depths and a selectable STL-derived font for Dice So Nice! (#3861).
 - Activate CI check to ensure the changelog is updated with every Pull Request.
 
 ### Changed
