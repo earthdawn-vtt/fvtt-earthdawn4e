@@ -18,6 +18,7 @@ export default class PhysicalItemSheetEd extends ItemSheetEd {
       addThreadItemLevel:               PhysicalItemSheetEd._onAddThreadItemLevel,
       addTruePattern:                   PhysicalItemSheetEd._onAddTruePattern,
       castSpell:                        PhysicalItemSheetEd._onCastSpell,
+      createChild:                      PhysicalItemSheetEd._onCreateChild,
       deleteThreadItemLevel:            PhysicalItemSheetEd._onDeleteThreadItemLevel,
       deleteTruePattern:                PhysicalItemSheetEd._onDeleteTruePattern,
       itemHistoryCheck:                 PhysicalItemSheetEd._onItemHistoryCheck,
@@ -91,6 +92,9 @@ export default class PhysicalItemSheetEd extends ItemSheetEd {
   };
 
   // endregion
+
+  /** @type {Promise<void>} Saves queued by the thread rank text fields. */
+  #threadRankTextUpdates = Promise.resolve();
 
   // region Tabs
 
@@ -174,6 +178,36 @@ export default class PhysicalItemSheetEd extends ItemSheetEd {
     return context;
   }
 
+  /** @inheritDoc */
+  _attachPartListeners( partId, htmlElement, options ) {
+    super._attachPartListeners( partId, htmlElement, options );
+    if ( partId !== "true-pattern" ) return;
+
+    // cspell:ignore contenteditable
+    for ( const field of htmlElement.querySelectorAll( ".text-box--input[contenteditable][data-edit]" ) ) {
+      field.addEventListener( "blur", this.#saveThreadRankText.bind( this ) );
+    }
+  }
+
+  /**
+   * Save a rank text field when it loses focus. Editable HTML elements do not fire a form change event.
+   * @param {FocusEvent} event - The field's blur event.
+   */
+  #saveThreadRankText( event ) {
+    const field = event.currentTarget;
+    const path = field.dataset.edit;
+    const value = field.innerHTML.trim();
+
+    this.#threadRankTextUpdates = this.#threadRankTextUpdates.then( async () => {
+      if ( !this.isEditable || foundry.utils.getProperty( this.document, path ) === value ) return;
+
+      // Update only this field and keep the sheet in place while the user moves to the next control.
+      await this.document.update( { [ path ]: value }, { render: false } );
+    } ).catch( error => {
+      ui.notifications.error( error, { console: true } );
+    } );
+  }
+
   // endregion
 
   // region Drag and Drop
@@ -196,6 +230,12 @@ export default class PhysicalItemSheetEd extends ItemSheetEd {
   // endregion
 
   // region Event Handlers
+
+  /** @inheritDoc */
+  static async _onCreateChild( event, target ) {
+    if ( target.dataset.type === "effect" ) await this.#threadRankTextUpdates;
+    return super._onCreateChild( event, target );
+  }
 
   /**
    * @type {ApplicationClickAction}
